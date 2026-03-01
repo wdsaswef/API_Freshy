@@ -1,172 +1,477 @@
+{% load static %}
 <!DOCTYPE html>
 <html>
 <head>
     <title>Coffee Shop - Drinks Only</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <style>
         :root { --main-brown: #6f4e37; --light-tan: #f4f1ee; --green: #27ae60; }
-        body { font-family: 'Segoe UI', sans-serif; margin: 0; background-color: var(--light-tan); color: #333; }
-        
-        /* Header */
-        .header { background: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
-        .logo { font-weight: bold; font-size: 1.2rem; color: var(--main-brown); }
-        .points-badge { background: var(--main-brown); color: white; padding: 8px 16px; border-radius: 50px; font-weight: bold; }
-        
-        /* Status & Promo */
-        .status-bar { background: #e9e2db; padding: 10px; font-size: 0.9rem; text-align: center; color: #5d4037; font-weight: 500; }
 
-        /* Menu Section */
-        .menu-container { padding: 20px; display: grid; grid-template-columns: 1fr; gap: 15px; max-width: 500px; margin: 0 auto; }
-        .menu-item { background: white; padding: 15px; border-radius: 15px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
-        
-        .item-info { display: flex; gap: 15px; align-items: center; }
-        .item-icon { font-size: 1.8rem; background: #fdfaf8; width: 55px; height: 55px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
-        .item-name { font-weight: bold; margin: 0; font-size: 1.1rem; }
-        .price-tag { color: #888; text-decoration: line-through; font-size: 0.8rem; display: none; }
-        .final-price { color: var(--main-brown); font-weight: bold; display: block; }
-        
-        .buy-btn { background: var(--main-brown); color: white; border: none; padding: 12px 18px; border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.2s; min-width: 100px; }
-        .buy-btn:hover { opacity: 0.9; }
-        .buy-btn.promo { background: var(--green); }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background: linear-gradient(to bottom, #f4f1ee, #e8e0d9);
+            color: #333;
+        }
 
-        /* Alert */
-        #discount-alert { display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: white; padding: 15px 25px; border-radius: 10px; z-index: 1000; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .header {
+            background: white;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo { font-weight: bold; font-size: 1.3rem; color: var(--main-brown); }
+
+        .points-badge {
+            background: var(--main-brown);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+        }
+
+        .status-bar {
+            background: linear-gradient(135deg, #fff8f0, #f1e5dc);
+            padding: 14px;
+            text-align: center;
+            font-weight: 600;
+            border-bottom: 2px solid #e0d6cf;
+            font-size: 1.05rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .status-bar b {
+            color: #6f4e37;
+            font-size: 1.1rem;
+        }
+
+        .status-bar .free {
+           color: white;
+            background: #27ae60;
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-left: 4px;
+        }
+
+        .status-bar .divider {
+            margin: 0 10px;
+            color: #aaa;
+        }
+        
+        .menu-container {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .menu-title {
+            grid-column: 1 / -1;
+            font-size: 1.5rem;
+            border-left: 6px solid var(--main-brown);
+            padding-left: 12px;
+        }
+
+        .menu-item {
+            background: white;
+            padding: 20px 22px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.25s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            height: 110px;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+        }
+
+        .item-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .item-icon {
+            width: 55px;
+            height: 55px;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        .item-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .item-name {
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badge { color: red; font-size: 0.9rem; }
+
+        /* ส่วนราคาและส่วนลดที่คุณออกแบบไว้ */
+        .price-tag { color: #888; text-decoration: line-through; font-size: 0.85rem; display: none; margin-right: 5px; }
+        .final-price { color: var(--main-brown); font-weight: bold; }
+
+        .buy-btn {
+            background: linear-gradient(135deg, #6f4e37, #8d6e63);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            min-width: 100px;
+            flex-shrink: 0;
+            transition: 0.2s;
+        }
+
+        .buy-btn:hover { transform: scale(1.05); }
+        .buy-btn.promo { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+
+        /* Popup Styles */
+        .popup {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .popup-content {
+            background: linear-gradient(135deg, #ffffff, #f7f3ef);
+            padding: 30px 35px;
+            border-radius: 20px;
+            text-align: center;
+            width: 300px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: popupShow 0.3s ease;
+        }
+
+        .popup-icon { font-size: 3rem; margin-bottom: 10px; }
+        .popup-content p { color: #555; margin-bottom: 20px; }
+        
+        .popup-content button {
+            background: linear-gradient(135deg, #6f4e37, #a1887f);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .popup-content button:hover { transform: scale(1.08); }
+
+        @keyframes popupShow {
+            from { transform: translateY(40px) scale(0.8); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
     </style>
 </head>
+
 <body>
 
-    <div id="discount-alert"></div>
-
-    <div class="header">
-        <div class="logo">☕ DRINK BAR</div>
-        <div class="points-badge">Points: <span id="point-display">0</span></div>
+<div id="login-popup" class="popup">
+    <div class="popup-content">
+        <div class="popup-icon" id="popup-icon">⚠️</div>
+        <h3 id="popup-title">ยังไม่ได้ Login</h3>
+        <p id="popup-desc">กรุณาเข้าสู่ระบบ</p>
+        <button onclick="closePopup()">ตกลง</button>
     </div>
+</div>
 
-    <div class="status-bar" id="message">สะสมครบ 4 แก้ว ลด 50% | ครบ 8 แก้ว รับฟรี!</div>
+<div class="header">
+    <div class="logo">☕ DRINK BAR</div>
+    <div class="points-badge">Points: <span id="point-display">0</span></div>
+</div>
 
-    <div class="menu-container">
-        <div class="menu-item" data-base-price="60">
-            <div class="item-info">
-                <div class="item-icon">☕</div>
-                <div>
-                    <p class="item-name">Espresso</p>
-                    <span class="price-tag">฿60</span>
-                    <span class="final-price">฿60.00</span>
-                </div>
-            </div>
-            <button class="buy-btn" onclick="buyItem(this, 'Espresso', 60)">สั่งซื้อ</button>
-        </div>
+<div class="status-bar" id="message">
+    🎉 สะสมครบ <b>4 แก้ว</b> ลด <b>50%</b>  
+    <span class="divider">|</span>  
+    ☕ ครบ <b>8 แก้ว</b> <span class="free">รับฟรี!</span>
+</div>
 
-        <div class="menu-item" data-base-price="75">
-            <div class="item-info">
-                <div class="item-icon">🥛</div>
-                <div>
-                    <p class="item-name">Cappuccino</p>
-                    <span class="price-tag">฿75</span>
-                    <span class="final-price">฿75.00</span>
-                </div>
-            </div>
-            <button class="buy-btn" onclick="buyItem(this, 'Cappuccino', 75)">สั่งซื้อ</button>
-        </div>
+<div class="menu-container">
 
-        <div class="menu-item" data-base-price="85">
-            <div class="item-info">
-                <div class="item-icon">🍫</div>
-                <div>
-                    <p class="item-name">Iced Cocoa</p>
-                    <span class="price-tag">฿85</span>
-                    <span class="final-price">฿85.00</span>
-                </div>
-            </div>
-            <button class="buy-btn" onclick="buyItem(this, 'Iced Cocoa', 85)">สั่งซื้อ</button>
-        </div>
+<h3 class="menu-title">☕ Coffee</h3>
 
-        <div class="menu-item" data-base-price="90">
-            <div class="item-info">
-                <div class="item-icon">🍵</div>
-                <div>
-                    <p class="item-name">Matcha Latte</p>
-                    <span class="price-tag">฿90</span>
-                    <span class="final-price">฿90.00</span>
-                </div>
-            </div>
-            <button class="buy-btn" onclick="buyItem(this, 'Matcha Latte', 90)">สั่งซื้อ</button>
-        </div>
-    </div>
+<div class="menu-item" data-base-price="60">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/espresso.jpg' %}"></div>
+<div><p class="item-name">Espresso</p><span class="price-tag">฿60</span><span class="final-price">฿60</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Espresso',60)">สั่งซื้อ</button>
+</div>
 
-    <script>
-        let currentDiscount = 0;
+<div class="menu-item" data-base-price="65">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/americano.jpg' %}"></div>
+<div><p class="item-name">Americano</p><span class="price-tag">฿65</span><span class="final-price">฿65</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Americano',65)">สั่งซื้อ</button>
+</div>
 
-        function getCookie(name) {
-            let cookieValue = null;
-            if (document.cookie && document.cookie !== '') {
-                const cookies = document.cookie.split(';');
-                for (let i = 0; i < cookies.length; i++) {
-                    const cookie = cookies[i].trim();
-                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                        break;
-                    }
-                }
+<div class="menu-item" data-base-price="75">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/cappuccino.jpg' %}"></div>
+<div><p class="item-name">Cappuccino</p><span class="price-tag">฿75</span><span class="final-price">฿75</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Cappuccino',75)">สั่งซื้อ</button>
+</div>
+
+<div class="menu-item" data-base-price="80">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/latte.jpg' %}"></div>
+<div><p class="item-name">Latte <span class="badge">🔥</span></p><span class="price-tag">฿80</span><span class="final-price">฿80</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Latte',80)">สั่งซื้อ</button>
+</div>
+
+<div class="menu-item" data-base-price="85">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/mocha.jpg' %}"></div>
+<div><p class="item-name">Mocha</p><span class="price-tag">฿85</span><span class="final-price">฿85</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Mocha',85)">สั่งซื้อ</button>
+</div>
+
+<h3 class="menu-title">🧋 Milk & Tea</h3>
+
+<div class="menu-item" data-base-price="70">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/thaitea.jpg' %}"></div>
+<div><p class="item-name">Thai Tea</p><span class="price-tag">฿70</span><span class="final-price">฿70</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Thai Tea',70)">สั่งซื้อ</button>
+</div>
+
+<div class="menu-item" data-base-price="80">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/strawberrymilk.jpg' %}"></div>
+<div><p class="item-name">Strawberry Milk</p><span class="price-tag">฿80</span><span class="final-price">฿80</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Strawberry Milk',80)">สั่งซื้อ</button>
+</div>
+
+<div class="menu-item" data-base-price="90">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/matchalatte.jpg' %}"></div>
+<div><p class="item-name">Matcha Latte</p><span class="price-tag">฿90</span><span class="final-price">฿90</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Matcha Latte',90)">สั่งซื้อ</button>
+</div>
+
+<div class="menu-item" data-base-price="95">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/bubblemilktea.jpg' %}"></div>
+<div><p class="item-name">Bubble Milk Tea <span class="badge">🔥</span></p><span class="price-tag">฿95</span><span class="final-price">฿95</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Bubble Milk Tea',95)">สั่งซื้อ</button>
+</div>
+
+<h3 class="menu-title">🍫 Chocolate</h3>
+
+<div class="menu-item" data-base-price="85">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/icedcocoa.jpg' %}"></div>
+<div><p class="item-name">Iced Cocoa</p><span class="price-tag">฿85</span><span class="final-price">฿85</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Iced Cocoa',85)">สั่งซื้อ</button>
+</div>
+
+<div class="menu-item" data-base-price="95">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/chocolatefrappe.jpg' %}"></div>
+<div><p class="item-name">Chocolate Frappe</p><span class="price-tag">฿95</span><span class="final-price">฿95</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Chocolate Frappe',95)">สั่งซื้อ</button>
+</div>
+
+<div class="menu-item" data-base-price="100">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/cookiescream.jpg' %}"></div>
+<div><p class="item-name">Cookies & Cream</p><span class="price-tag">฿100</span><span class="final-price">฿100</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Cookies & Cream',100)">สั่งซื้อ</button>
+</div>
+
+<h3 class="menu-title">🍹 Refreshing</h3>
+
+<div class="menu-item" data-base-price="60">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/lemonsoda.jpg' %}"></div>
+<div><p class="item-name">Lemon Soda</p><span class="price-tag">฿60</span><span class="final-price">฿60</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Lemon Soda',60)">สั่งซื้อ</button>
+</div>
+
+<div class="menu-item" data-base-price="75">
+<div class="item-info">
+<div class="item-icon"><img src="{% static 'images/peachtea.jpg' %}"></div>
+<div><p class="item-name">Peach Tea</p><span class="price-tag">฿75</span><span class="final-price">฿75</span></div>
+</div>
+<button class="buy-btn" onclick="buyItem(this,'Peach Tea',75)">สั่งซื้อ</button>
+</div>
+
+</div>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
             }
-            return cookieValue;
+        }
+    }
+    return cookieValue;
+}
+
+let currentDiscount = 0;
+let DEMO_CUSTOMER = false; // 🔥 เปลี่ยนเป็น true หากต้องการพรีเซนต์ตอนไม่ได้ต่อ Backend
+
+async function buyItem(btnElement, itemName, price) {
+    btnElement.innerText = "กำลังสั่ง...";
+    btnElement.disabled = true;
+
+    const popup = document.getElementById("login-popup");
+    const popupIcon = document.getElementById("popup-icon");
+    const popupTitle = document.getElementById("popup-title");
+    const popupDesc = document.getElementById("popup-desc");
+
+    if (DEMO_CUSTOMER) {
+        // --- โหมดจำลองสำหรับพรีเซนต์ ---
+        let pointEl = document.getElementById('point-display');
+        let point = parseInt(pointEl.innerText);
+
+        // ถ้าเพิ่งใช้สิทธิ์ไป ให้รีเซ็ตแต้ม
+        if (currentDiscount > 0) {
+            point = 0;
+            currentDiscount = 0;
         }
 
-        async function buyItem(btnElement, itemName, price) {
-            try {
-                const response = await fetch('/api/buy/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': getCookie('csrftoken')
-                    }
-                });
+        point += 1;
+        pointEl.innerText = point;
 
-                const data = await response.json();
-                
-                // 1. อัปเดตแต้ม
-                document.getElementById('point-display').innerText = data.current_points;
-                document.getElementById('message').innerText = data.message;
-                
-                // 2. เก็บค่าส่วนลดรอบถัดไปไว้คำนวณราคาโชว์
-                currentDiscount = data.discount_percent; 
-                updateDisplayPrices();
-
-                if(data.discount_percent > 0) {
-                    const alertBox = document.getElementById('discount-alert');
-                    alertBox.innerText = `✨ ใช้สิทธิ์ส่วนลด ${data.discount_percent}% สำเร็จ!`;
-                    alertBox.style.display = 'block';
-                    setTimeout(() => { alertBox.style.display = 'none'; }, 3000);
-                }
-            } catch (error) {
-                alert("กรุณา Login ก่อนนะครับ");
-            }
+        // จำลอง Logic ส่วนลด
+        if (point === 4) {
+            currentDiscount = 50;
+            document.getElementById('message').innerHTML = `🎉 สะสมครบ <b>4 แก้ว</b>! รับส่วนลด 50% ในแก้วถัดไป`;
+        } else if (point === 8) {
+            currentDiscount = 100;
+            document.getElementById('message').innerHTML = `☕ สะสมครบ <b>8 แก้ว</b>! รับฟรี 1 แก้ว`;
+        } else {
+            document.getElementById('message').innerText = `🎉 สั่งซื้อ ${itemName} สำเร็จ! (+1 แต้ม)`;
         }
 
-        function updateDisplayPrices() {
-            const items = document.querySelectorAll('.menu-item');
-            items.forEach(item => {
-                const basePrice = parseFloat(item.getAttribute('data-base-price'));
-                const finalPriceElement = item.querySelector('.final-price');
-                const strikePriceElement = item.querySelector('.price-tag');
-                const btn = item.querySelector('.buy-btn');
+        // Popup สั่งซื้อสำเร็จ
+        popupIcon.innerText = "✅";
+        popupTitle.innerText = "สั่งซื้อสำเร็จ 🎉";
+        popupDesc.innerText = `คุณได้รับ 1 แต้มจาก ${itemName}`;
+        popup.style.display = "flex";
 
-                if (currentDiscount > 0) {
-                    const discountAmount = (basePrice * currentDiscount) / 100;
-                    const newPrice = basePrice - discountAmount;
-                    
-                    finalPriceElement.innerText = `฿${newPrice.toFixed(2)}`;
-                    strikePriceElement.style.display = 'inline';
-                    btn.classList.add('promo');
-                    btn.innerText = currentDiscount === 100 ? 'รับฟรี!' : 'สั่งซื้อราคาลด';
-                } else {
-                    finalPriceElement.innerText = `฿${basePrice.toFixed(2)}`;
-                    strikePriceElement.style.display = 'none';
-                    btn.classList.remove('promo');
-                    btn.innerText = 'สั่งซื้อ';
-                }
+        updateDisplayPrices();
+
+    } else {
+        // --- โหมดใช้งานจริง (ต่อ Django Backend) ---
+        try {
+            const response = await fetch('/api/buy/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    drink_name: itemName,
+                    price: price
+                })
             });
+
+            if (!response.ok) throw new Error("Not logged in");
+
+            const data = await response.json();
+            
+            document.getElementById('point-display').innerText = data.current_points;
+            document.getElementById('message').innerText = data.message;
+
+            currentDiscount = data.discount_percent || 0;
+            updateDisplayPrices();
+
+        } catch (error) {
+            // Popup แจ้งเตือน Login
+            popupIcon.innerText = "⚠️";
+            popupTitle.innerText = "ยังไม่ได้ Login";
+            popupDesc.innerText = "กรุณาเข้าสู่ระบบก่อนสั่งซื้อครับ";
+            popup.style.display = "flex";
         }
-    </script>
+    }
+
+    // ปลดล็อกปุ่ม (ข้อความปุ่มจะถูกจัดการโดย updateDisplayPrices)
+    btnElement.disabled = false;
+}
+
+// ฟังก์ชันอัปเดตราคาหน้าเว็บ (ของคุณเดิม)
+function updateDisplayPrices() {
+    const items = document.querySelectorAll('.menu-item');
+    items.forEach(item => {
+        const basePrice = parseFloat(item.getAttribute('data-base-price'));
+        const finalPriceElement = item.querySelector('.final-price');
+        const strikePriceElement = item.querySelector('.price-tag');
+        const btn = item.querySelector('.buy-btn');
+
+        if (currentDiscount > 0) {
+            const discountAmount = (basePrice * currentDiscount) / 100;
+            const newPrice = basePrice - discountAmount;
+            
+            finalPriceElement.innerText = `฿${newPrice.toFixed(0)}`;
+            strikePriceElement.style.display = 'inline';
+            btn.classList.add('promo');
+            btn.innerText = currentDiscount === 100 ? 'รับฟรี!' : 'ใช้ส่วนลด';
+        } else {
+            finalPriceElement.innerText = `฿${basePrice}`;
+            strikePriceElement.style.display = 'none';
+            btn.classList.remove('promo');
+            btn.innerText = 'สั่งซื้อ';
+        }
+    });
+}
+
+function closePopup() {
+    document.getElementById("login-popup").style.display = "none";
+}
+
+window.onclick = function(e) {
+    const popup = document.getElementById("login-popup");
+    if (e.target === popup) {
+        popup.style.display = "none";
+    }
+}
+</script>
+
 </body>
 </html>
